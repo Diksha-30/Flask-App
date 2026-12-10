@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Student Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar-content">
+            <div class="brand">Student Management System</div>
+            <div class="nav-actions">
+                <span class="welcome-text">Welcome, <strong>{{ full_name }}</strong></span>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="dashboard-header">
+            <div>
+                <h1>Your Student Records</h1>
+                <p class="subtitle">Manage students you have added ({{ students|length }} total)</p>
+            </div>
+            <a href="{{ url_for('add_student') }}" class="btn btn-primary">+ Add Student</a>
+        </div>
+
+        <div class="card table-card">
+            {% if students %}
+                <div class="table-responsive">
+                    <table class="student-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Student Name</th>
+                                <th>Email</th>
+                                <th>Mobile</th>
+                                <th>Course</th>
+                                <th>Address</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                                <tr>
+                                    <td>#{{ student[0] }}</td>
+                                    <td>{{ student[1] }}</td>
+                                    <td>{{ student[2] }}</td>
+                                    <td>{{ student[3] }}</td>
+                                    <td>{{ student[4] }}</td>
+                                    <td>{{ student[5] }}</td>
+                                    <td class="action-buttons">
+                                        <a href="{{ url_for('edit_student', student_id=student[0]) }}" class="btn btn-edit btn-sm">Edit</a>
+                                        <form
+                                            action="{{ url_for('delete_student', student_id=student[0]) }}"
+                                            method="POST"
+                                            class="inline-form delete-form"
+                                        >
+                                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h2>No Student Records Yet</h2>
+                    <p>You have not added any students yet. Click the button below to add your first student record.</p>
+                    <a href="{{ url_for('add_student') }}" class="btn btn-primary">+ Add Your First Student</a>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
